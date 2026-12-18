@@ -1,0 +1,7 @@
+/build/
+*.obj
+*.lib
+*.asi
+*.exp
+*.pdb
+*.zip
