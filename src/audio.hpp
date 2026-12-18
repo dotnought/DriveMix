@@ -144,13 +144,23 @@ inline const Profile *resolve(const Car &c) {
     return cached;
 }
 struct EngineLease {
+    // Keep a recovery record if the previous vehicle despawns before release.
+    // A later matching live object can restore without treating our write as vanilla.
+    struct Recovery {
+        Addr db, slot, settings;
+        int original, written;
+    };
+    std::map<uint32_t, Recovery> pending;
     Car car{};
     int original = 0, written = 0;
     void release() {
         auto old = car;
         car = {};
-        if (!old.profile || read<Addr>(base + 0x764e3a0) != old.db ||
-            object(old.db, old.profile->hash) != old.slot)
+        if (!old.profile)
+            return;
+        auto hash = old.profile->hash;
+        pending[hash] = {old.db, old.slot, old.settings, original, written};
+        if (read<Addr>(base + 0x764e3a0) != old.db || object(old.db, old.profile->hash) != old.slot)
             return;
         // Slot object identity and live settings must agree before restoring.
         if (old.settings != old.slot) {
@@ -160,13 +170,25 @@ struct EngineLease {
                 check.slot != old.slot)
                 return;
         }
-        if (memory(old.settings + 44, 4, PAGE_READWRITE))
+        if (memory(old.settings + 44, 4, PAGE_READWRITE)) {
             InterlockedCompareExchange((LONG *)(old.settings + 44), original, written);
+            pending.erase(hash);
+        }
     }
     bool apply(const Car &c, int gain) {
         if (car.profile && (c.settings != car.settings || c.slot != car.slot || c.profile != car.profile ||
                             c.db != car.db || gain == 100))
             release();
+        if (c.profile && !car.profile) {
+            auto it = pending.find(c.profile->hash);
+            if (it != pending.end()) {
+                auto r = it->second;
+                if (r.db == c.db && r.slot == c.slot && r.settings == c.settings) {
+                    InterlockedCompareExchange((LONG *)(c.settings + 44), r.original, r.written);
+                }
+                pending.erase(it);
+            }
+        }
         if (!c.profile || gain == 100)
             return true;
         auto ptr = (LONG *)(c.settings + 44);

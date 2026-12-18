@@ -34,7 +34,7 @@ Change Toggle in the Menu section of DriveMix.ini to F1 through F24 or a Windows
 
 The host must report the 1.0.2.1 build, timestamp and image size. DriveMix checks lock signatures, the LMB replacement destination where applicable, executable lookup addresses, car vtable/type, writable fields and database identity. Unknown lock implementations disable audio. Individual audio routine prologues were not independently recovered. This is version-specific native code and access guards cannot guarantee safety. Avoid simultaneous audio editors.
 
-Automated tests cover gain arithmetic, precedence and reset. The Windows test loads the DLL through a mock VISE ABI 1.8 table with no game present. Real audio output, profile matching, game transitions, keyboard handling and concurrent operation with Modmee require in-game verification. To check, compare unity with a reduced master, reset it, set an engine override, switch between matching and different profile hashes, then restart and reset the override. Check that Modmee still opens independently.
+Automated tests cover gain arithmetic, precedence, reset, repeated changes and interrupted restoration. The Windows test loads the DLL through a mock VISE ABI 1.8 table with no game present. Real audio output, profile matching, game transitions, keyboard handling and concurrent operation with Modmee require in-game verification. To check, compare unity with a reduced master, reset it, set an engine override, switch between matching and different profile hashes, then restart and reset the override. Check that Modmee still opens independently.
 
 ## Build
 

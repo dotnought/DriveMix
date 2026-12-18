@@ -120,7 +120,7 @@ void tickImpl() {
         return;
     }
     if (!open && mix.car == 100 && mix.engine == 100 && mix.overrides.empty() && !master.held &&
-        !sound.car.profile)
+        !sound.car.profile && sound.pending.empty())
         return;
     bool up = open && key(VK_UP, true), down = open && key(VK_DOWN, true);
     int step = open ? int(key(VK_RIGHT, true)) - int(key(VK_LEFT, true)) : 0;
